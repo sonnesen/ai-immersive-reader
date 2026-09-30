@@ -4,5 +4,5 @@
     "strict": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "tests", "*.ts", ".wxt/wxt.d.ts"]
+  "include": ["src", "tests", ".ai/evals/**/*.ts", "*.ts", ".wxt/wxt.d.ts"]
 }

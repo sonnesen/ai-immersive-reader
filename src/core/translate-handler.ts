@@ -1,4 +1,5 @@
 import { MAX_CHARS, type Settings } from "./config";
+import { ProviderError } from "./errors";
 import type { TranslateResponse } from "./messages";
 import { clampText } from "./text";
 import type { TranslationProvider } from "./translation-provider";
@@ -13,10 +14,10 @@ export async function handleTranslate(
   deps: TranslateDeps,
 ): Promise<TranslateResponse> {
   try {
+    const clamped = clampText(text.trim(), MAX_CHARS);
+    if (clamped.text === "") return { ok: false, code: "invalid_text" };
     const settings = await deps.loadSettings();
     const provider = deps.createProvider(settings);
-    const clamped = clampText(text.trim(), MAX_CHARS);
-    if (clamped.text === "") return { ok: false, error: "Texto inválido." };
     const translation = await provider.translate({
       text: clamped.text,
       sourceLang: settings.sourceLang,
@@ -30,10 +31,14 @@ export async function handleTranslate(
       sentLength: clamped.text.length,
     };
   } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : "Erro desconhecido.",
-    };
+    if (error instanceof ProviderError) {
+      return {
+        ok: false,
+        code: error.code,
+        ...(error.detail !== undefined && { detail: error.detail }),
+      };
+    }
+    return { ok: false, code: "unknown" };
   }
 }
 
@@ -49,11 +54,11 @@ export function handleMessage(
     return undefined;
   }
   if (senderId !== runtimeId) {
-    return Promise.resolve({ ok: false, error: "Remetente não autorizado." });
+    return Promise.resolve({ ok: false, code: "unauthorized_sender" });
   }
   const text = (message as { text?: unknown }).text;
   if (typeof text !== "string" || text.trim() === "") {
-    return Promise.resolve({ ok: false, error: "Texto inválido." });
+    return Promise.resolve({ ok: false, code: "invalid_text" });
   }
   return handleTranslate(text, deps);
 }

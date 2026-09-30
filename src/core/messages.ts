@@ -1,3 +1,5 @@
+import type { ErrorCode } from "./errors";
+
 export interface TranslateMessage {
   type: "translate";
   text: string;
@@ -13,4 +15,4 @@ export type TranslateResponse =
       // Tamanho do trecho efetivamente enviado para tradução.
       sentLength: number;
     }
-  | { ok: false; error: string };
+  | { ok: false; code: ErrorCode; detail?: string };

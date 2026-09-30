@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_SETTINGS, MAX_CHARS } from "../../src/core/config";
 import {
+  ModelNotFoundError,
+  OriginForbiddenError,
+} from "../../src/core/errors";
+import {
   handleMessage,
   handleTranslate,
   type TranslateDeps,
@@ -46,7 +50,7 @@ describe("handleTranslate", () => {
     const { deps, translate } = makeDeps();
     expect(await handleTranslate("  \n ", deps)).toEqual({
       ok: false,
-      error: "Texto inválido.",
+      code: "invalid_text",
     });
     expect(translate).not.toHaveBeenCalled();
   });
@@ -59,7 +63,7 @@ describe("handleTranslate", () => {
     );
     expect(await handleTranslate("oi", deps)).toEqual({
       ok: false,
-      error: "falhou",
+      code: "unknown",
     });
   });
 
@@ -72,7 +76,29 @@ describe("handleTranslate", () => {
     };
     expect(await handleTranslate("oi", deps)).toEqual({
       ok: false,
-      error: "endpoint",
+      code: "unknown",
+    });
+  });
+
+  test("ProviderError é mapeado para code/detail", async () => {
+    const { deps } = makeDeps(
+      vi.fn(async () => {
+        throw new ModelNotFoundError("m1");
+      }),
+    );
+    expect(await handleTranslate("oi", deps)).toEqual({
+      ok: false,
+      code: "model_not_found",
+      detail: "m1",
+    });
+    const { deps: d2 } = makeDeps(
+      vi.fn(async () => {
+        throw new OriginForbiddenError();
+      }),
+    );
+    expect(await handleTranslate("oi", d2)).toEqual({
+      ok: false,
+      code: "origin_forbidden",
     });
   });
 });
@@ -92,7 +118,7 @@ describe("handleMessage", () => {
     { type: "translate", text: "   " },
   ])("payload inválido %j", async (message) => {
     const res = await handleMessage(message, "id", "id", deps);
-    expect(res).toEqual({ ok: false, error: "Texto inválido." });
+    expect(res).toEqual({ ok: false, code: "invalid_text" });
   });
 
   test("remetente diferente é recusado", async () => {
@@ -102,7 +128,7 @@ describe("handleMessage", () => {
       "id",
       deps,
     );
-    expect(res?.ok).toBe(false);
+    expect(res).toEqual({ ok: false, code: "unauthorized_sender" });
   });
 
   test("mensagem válida traduz", async () => {

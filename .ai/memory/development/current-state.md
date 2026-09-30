@@ -1,10 +1,10 @@
 # Current State
 
-- Passos 6–10 concluídos (workflows, evals, runtime, `.ai/`, extensão inicializada).
-- Passo 11 implementado e revisado no fluxo do projeto: ADR-0003 (architect), 2 ciclos reviewer/developer, revisão final APROVADA.
-- Implementação: `OllamaProvider` (`/api/chat`, `think: false`, `temperature: 0`, timeout 120 s, `redirect: "error"`), endpoint restrito a loopback (`src/core/endpoint.ts`), truncamento e validação no background (`src/core/translate-handler.ts`), content script com Shadow DOM, proteção de race e seleção em input/textarea (senha ignorada), opções e popup.
-- Manifest: `permissions: ["storage"]`, `host_permissions` só `localhost` e `127.0.0.1`.
-- `pnpm typecheck`, `lint` (Biome `recommended`), `test` (61 testes) e `build` passam.
-- Ainda NÃO testado no Brave real (403 por `OLLAMA_ORIGINS`, fetch real, posicionamento do cartão).
-- Curl confirmou: Ollama 0.34.1 aceita `Origin: chrome-extension://…`; `think: false` funciona com `qwen3:8b`.
-- Sem commit do Passo 11 ainda.
+- Passos 6–10 concluídos. Passo 11 commitado (`f05b7d4`).
+- ADR-0004 implementado (work packages 1–12) e revisado por reviewer independente; correções aplicadas. Alterações desde `f05b7d4` ainda NÃO commitadas.
+- Provider Ollama: streaming NDJSON, timeouts (primeiro byte 120 s, inatividade 30 s, total 300 s), erros tipados, prompt com tags + nonce, endpoint só loopback, keepalive do service worker.
+- Estrutura: `src/core` sem `browser`; `src/platform` (storage, keepalive, messaging); `src/content/translate-ui.ts`; `src/providers/create-provider.ts`.
+- Verificado em 2026-09-30: `pnpm typecheck`, `lint` (43 arquivos, cobre `.ai/evals`), `test` (155), `build` OK.
+- `pnpm eval:translation` (qwen3:8b): APROVADO, 92–96% em 4 rodadas, 0 falhas críticas, 0 requisições externas. Avisos `number-localized` esperados. Variabilidade: `inj-01` às vezes devolve o inglês sem traduzir; `inj-02` omite a linha do fechamento forjado (falhas não críticas).
+- `pnpm eval:extension` (Playwright, Chromium com a extensão, stub de Ollama em loopback): 4/4 passaram. NÃO valida o Brave.
+- Ainda NÃO testado no Brave real (ver `manual-validation.md`).

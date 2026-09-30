@@ -4,9 +4,16 @@
     "includes": [
       "**",
       "!.output",
+      "!test-results",
+      "!playwright-report",
       "!.wxt",
       "!node_modules",
-      "!.ai",
+      "!.ai/memory",
+      "!.ai/agents",
+      "!.ai/prompts",
+      "!.ai/skills",
+      "!.ai/workflows",
+      "!.ai/evals/translation/results",
       "!.claude",
       "!pnpm-lock.yaml"
     ]

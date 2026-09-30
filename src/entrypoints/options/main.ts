@@ -1,5 +1,5 @@
-import { loadSettings, type Settings, saveSettings } from "../../core/config";
-import { parseOllamaEndpoint } from "../../core/endpoint";
+import { parseSettingsForm, type Settings } from "../../core/config";
+import { loadSettings, saveSettings } from "../../platform/settings-storage";
 
 const keys: (keyof Settings)[] = [
   "sourceLang",
@@ -29,12 +29,13 @@ async function init() {
     event.preventDefault();
     setStatus("");
     try {
-      const next = Object.fromEntries(
-        keys.map((key) => [key, field(key).value.trim()]),
-      ) as unknown as Settings;
-      next.endpoint = parseOllamaEndpoint(next.endpoint);
+      const next = parseSettingsForm(
+        Object.fromEntries(
+          keys.map((key) => [key, field(key).value]),
+        ) as Record<keyof Settings, string>,
+      );
       await saveSettings(next);
-      field("endpoint").value = next.endpoint;
+      for (const key of keys) field(key).value = next[key];
       setStatus("Salvo.");
     } catch (error) {
       setStatus(
