@@ -1,0 +1,7 @@
+node_modules
+.output
+.wxt
+.env
+playwright-report
+test-results
+*.log
