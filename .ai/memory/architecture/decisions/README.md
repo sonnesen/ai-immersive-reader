@@ -13,3 +13,4 @@ Formato:
 
 - [ADR-0001](ADR-0001-modelo-padrao-ollama.md): modelo padrão do Ollama (`qwen3:8b`).
 - [ADR-0002](ADR-0002-branch-principal.md): branch principal (`master`).
+- [ADR-0003](ADR-0003-traducao-selecao-ollama.md): mensageria, configuração, limites e permissões da tradução.

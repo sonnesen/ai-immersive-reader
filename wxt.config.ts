@@ -5,7 +5,7 @@ export default defineConfig({
   manifest: {
     name: "AI Immersive Reader",
     description: "Tradução local de texto selecionado usando Ollama.",
-    permissions: ["storage", "activeTab"],
-    host_permissions: ["http://localhost:11434/*"],
+    permissions: ["storage"],
+    host_permissions: ["http://localhost/*", "http://127.0.0.1/*"],
   },
 });
