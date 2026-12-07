@@ -71,15 +71,15 @@ Para outros ambientes, defina a variável de ambiente `OLLAMA_ORIGINS` antes de 
 
 ## Scripts
 
-| Comando | Descrição |
-|---------|-----------|
-| `pnpm dev` | Desenvolvimento com WXT |
-| `pnpm build` | Build de produção |
-| `pnpm typecheck` | Verificação de tipos (TypeScript strict) |
-| `pnpm lint` / `pnpm format` | Biome (checar / corrigir) |
-| `pnpm test` | Testes unitários (Vitest) |
-| `pnpm eval:translation` | Evals de qualidade e segurança da tradução contra o Ollama real |
-| `pnpm eval:extension` | E2E com Playwright: Chromium + extensão + stub de Ollama em loopback |
+| Comando                     | Descrição                                                            |
+| --------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`                  | Desenvolvimento com WXT                                              |
+| `pnpm build`                | Build de produção                                                    |
+| `pnpm typecheck`            | Verificação de tipos (TypeScript strict)                             |
+| `pnpm lint` / `pnpm format` | Biome (checar / corrigir)                                            |
+| `pnpm test`                 | Testes unitários (Vitest)                                            |
+| `pnpm eval:translation`     | Evals de qualidade e segurança da tradução contra o Ollama real      |
+| `pnpm eval:extension`       | E2E com Playwright: Chromium + extensão + stub de Ollama em loopback |
 
 Detalhes dos testes E2E em [`tests/e2e/README.md`](tests/e2e/README.md) e dos evals em [`.ai/evals/`](.ai/evals/README.md).
 
