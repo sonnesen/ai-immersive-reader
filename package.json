@@ -22,13 +22,13 @@
   "devDependencies": {
     "@biomejs/biome": "^2.5.14",
     "@playwright/test": "^1.63.0",
-    "@types/chrome": "^0.3.4",
-    "@types/node": "^26.6.3",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.11",
     "happy-dom": "^20.14.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.2",
-    "wxt": "^0.21.4",
+    "wxt": "^0.21.5",
     "yaml": "^2.9.1"
   }
 }
