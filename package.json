@@ -20,7 +20,7 @@
     "eval:extension": "pnpm build:e2e && playwright test"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.14",
+    "@biomejs/biome": "^2.6.10",
     "@playwright/test": "^1.63.0",
     "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.11",
