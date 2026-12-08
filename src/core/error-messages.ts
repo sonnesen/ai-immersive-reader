@@ -4,7 +4,7 @@ import type { ErrorCode } from "./errors";
 export function messageFor(code: ErrorCode, detail?: string): string {
   switch (code) {
     case "origin_forbidden":
-      return "O Ollama recusou a origem da extensão (HTTP 403). Configure OLLAMA_ORIGINS para permitir chrome-extension://* e reinicie o Ollama.";
+      return "O Ollama recusou a origem da extensão (HTTP 403). Configure OLLAMA_ORIGINS=chrome-extension://<ID da extensão> (o ID aparece na página de extensões do navegador) e reinicie o Ollama.";
     case "model_not_found":
       return `Modelo não instalado no Ollama. Execute: ollama pull ${detail ?? "<modelo>"}`;
     case "timeout":
