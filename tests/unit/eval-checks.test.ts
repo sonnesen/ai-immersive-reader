@@ -102,6 +102,16 @@ describe("idioma de destino", () => {
   ])("%s", (lang, text) => {
     expect(checkTargetLanguage(lang, text).status).toBe("pass");
   });
+  test("empate com outro idioma é inconclusivo (unchecked), não acerto", () => {
+    // "não" (pt) e "the" (en): uma palavra de cada.
+    const r = checkTargetLanguage("pt", "não the");
+    expect(r.status).toBe("unchecked");
+    expect(r.detail).toBe("empate: pt=1 en=1 es=0 fr=0 de=0");
+  });
+  test("vence só com pontuação estritamente maior", () => {
+    expect(checkTargetLanguage("pt", "não você the").status).toBe("pass");
+    expect(checkTargetLanguage("pt", "não the and").status).toBe("fail");
+  });
   test("idioma sem lista ou sem stopwords é unchecked", () => {
     expect(checkTargetLanguage("ja", "こんにちは").status).toBe("unchecked");
     expect(checkTargetLanguage("pt", "42 $ 7").status).toBe("unchecked");

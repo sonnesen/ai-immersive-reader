@@ -13,6 +13,7 @@ function setup(send: (m: unknown) => Promise<unknown>) {
     sendMessage: send,
     shadowMode: "open",
     readSelection: () => selection,
+    isTrusted: () => true,
   });
   const root = ui.host.shadowRoot as ShadowRoot;
   return { ui, root, box: root.querySelector(".box") as HTMLElement };
@@ -170,5 +171,117 @@ describe("createTranslateUi", () => {
     mouseup();
     await tick();
     expect(box.hasChildNodes()).toBe(false);
+  });
+});
+
+describe("eventos sintéticos (padrão: event.isTrusted)", () => {
+  function setupDefault(send: (m: unknown) => Promise<unknown>) {
+    const ui = createTranslateUi({
+      document,
+      sendMessage: send,
+      shadowMode: "open",
+      readSelection: () => selection,
+    });
+    const root = ui.host.shadowRoot as ShadowRoot;
+    return root.querySelector(".box") as HTMLElement;
+  }
+
+  test("mouseup e keyup disparados pela página não mostram o botão", async () => {
+    const box = setupDefault(async () => undefined);
+    mouseup();
+    keyup("ArrowRight");
+    await tick();
+    expect(box.hasChildNodes()).toBe(false);
+  });
+
+  test("Escape disparado pela página não esconde a UI", async () => {
+    let trusted = true;
+    const ui = createTranslateUi({
+      document,
+      sendMessage: async () => undefined,
+      shadowMode: "open",
+      readSelection: () => selection,
+      isTrusted: () => trusted,
+    });
+    const box = (ui.host.shadowRoot as ShadowRoot).querySelector(
+      ".box",
+    ) as HTMLElement;
+    mouseup();
+    await tick();
+    trusted = false;
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(box.querySelector("button")).not.toBeNull();
+  });
+
+  test("clique sintético no botão não envia o texto", async () => {
+    let trusted = true;
+    const send = vi.fn(async () => undefined);
+    const ui = createTranslateUi({
+      document,
+      sendMessage: send,
+      shadowMode: "open",
+      readSelection: () => selection,
+      isTrusted: () => trusted,
+    });
+    const box = (ui.host.shadowRoot as ShadowRoot).querySelector(
+      ".box",
+    ) as HTMLElement;
+    mouseup();
+    await tick();
+    trusted = false;
+    box.querySelector("button")?.click();
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("destroy", () => {
+  test("remove o host e para de reagir a eventos", async () => {
+    const { ui, box } = setup(async () => undefined);
+    mouseup();
+    await tick();
+    expect(box.querySelector("button")).not.toBeNull();
+    ui.destroy();
+    expect(document.documentElement.contains(ui.host)).toBe(false);
+    expect(box.hasChildNodes()).toBe(false);
+    mouseup();
+    keyup("ArrowRight");
+    await tick();
+    expect(box.hasChildNodes()).toBe(false);
+  });
+
+  test("refresh agendado antes do destroy não recria a UI", async () => {
+    const { ui, box } = setup(async () => undefined);
+    mouseup();
+    ui.destroy();
+    await tick();
+    expect(box.hasChildNodes()).toBe(false);
+  });
+
+  test("resposta que chega depois do destroy é descartada", async () => {
+    let resolve!: (r: TranslateResponse) => void;
+    const send = vi.fn(
+      () => new Promise<TranslateResponse>((r) => (resolve = r)),
+    );
+    const { ui, box } = setup(send);
+    mouseup();
+    await tick();
+    box.querySelector("button")?.click();
+    ui.destroy();
+    resolve({
+      ok: true,
+      translation: "olá",
+      truncated: false,
+      originalLength: 5,
+      sentLength: 5,
+    });
+    await flush();
+    expect(box.hasChildNodes()).toBe(false);
+  });
+
+  test("chamar destroy duas vezes não falha", () => {
+    const { ui } = setup(async () => undefined);
+    ui.destroy();
+    expect(() => ui.destroy()).not.toThrow();
   });
 });
