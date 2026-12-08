@@ -7,8 +7,13 @@ const keys: (keyof Settings)[] = [
   "model",
   "endpoint",
 ];
-const field = (key: keyof Settings) =>
-  document.getElementById(key) as HTMLInputElement;
+const field = (key: keyof Settings): HTMLInputElement => {
+  const element = document.getElementById(key);
+  if (!(element instanceof HTMLInputElement)) {
+    throw new Error(`Campo de configuração ausente: ${key}`);
+  }
+  return element;
+};
 
 async function init() {
   const status = document.getElementById("status");

@@ -23,7 +23,10 @@ export function registerTranslateListener(
     // Só a validação/keepalive ficam aqui; a lógica está em handleMessage.
     const result = handleMessage(message, sender.id, runtime.id, deps);
     if (!result) return false;
-    keepAlive(() => result).then(sendResponse);
+    // Sem o segundo argumento, uma falha aqui ficava sem tratamento e a página sem resposta.
+    keepAlive(() => result).then(sendResponse, () =>
+      sendResponse({ ok: false, code: "unknown" }),
+    );
     return true;
   });
 }

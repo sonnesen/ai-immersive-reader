@@ -54,3 +54,17 @@ test("responde de forma assíncrona e usa keepalive", async () => {
   expect(res).toMatchObject({ ok: true, translation: "T:oi" });
   expect(calls).toBe(1);
 });
+
+test("falha no keepalive responde erro em vez de deixar a página sem resposta", async () => {
+  const keepAlive = <T>(_fn: () => Promise<T>): Promise<T> =>
+    Promise.reject(new Error("keepalive falhou"));
+  const listener = setup(keepAlive);
+  const send = vi.fn();
+  expect(listener({ type: "translate", text: "oi" }, { id: "ext" }, send)).toBe(
+    true,
+  );
+  await vi.waitFor(() =>
+    expect(send).toHaveBeenCalledWith({ ok: false, code: "unknown" }),
+  );
+  expect(send).toHaveBeenCalledTimes(1);
+});
