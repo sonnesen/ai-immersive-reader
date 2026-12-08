@@ -21,7 +21,7 @@ Idioma de origem (`auto` por padrão), idioma de destino (`pt-BR` por padrão), 
 
 ## Requisitos
 
-- Node.js >= 22 (ver `.nvmrc`)
+- Node.js >= 24 (ver `.nvmrc`)
 - [pnpm](https://pnpm.io)
 - [Ollama](https://ollama.com) em execução local, com o modelo desejado:
 
