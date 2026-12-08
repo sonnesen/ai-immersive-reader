@@ -40,6 +40,12 @@ describe("messageFor", () => {
   test("403 orienta OLLAMA_ORIGINS", () => {
     expect(messageFor("origin_forbidden")).toContain("OLLAMA_ORIGINS");
   });
+  test("403 orienta o ID da extensão, não o curinga chrome-extension://*", () => {
+    // O curinga libera o Ollama para qualquer extensão instalada (README).
+    const message = messageFor("origin_forbidden");
+    expect(message).not.toContain("chrome-extension://*");
+    expect(message).toContain("chrome-extension://<ID da extensão>");
+  });
   test("404 orienta ollama pull", () => {
     expect(messageFor("model_not_found", "qwen3:8b")).toContain(
       "ollama pull qwen3:8b",
