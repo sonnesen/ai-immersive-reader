@@ -54,6 +54,10 @@ export function createTranslateUi({
   shadow.append(style, box);
   doc.documentElement.append(host);
 
+  // Remove todos os listeners de uma vez em destroy().
+  const listeners = new AbortController();
+  const { signal } = listeners;
+
   // Token de requisição: respostas obsoletas são descartadas.
   let requestId = 0;
   let shownText = "";
@@ -109,6 +113,7 @@ export function createTranslateUi({
 
   const refresh = () => {
     setTimeout(() => {
+      if (signal.aborted) return;
       const info = readSelection();
       if (!info) {
         hide();
@@ -130,21 +135,43 @@ export function createTranslateUi({
 
   const fromHost = (event: Event) => event.composedPath().includes(host);
 
-  doc.addEventListener("mouseup", (event) => {
-    if (!isTrusted(event) || fromHost(event)) return;
-    refresh();
-  });
+  doc.addEventListener(
+    "mouseup",
+    (event) => {
+      if (!isTrusted(event) || fromHost(event)) return;
+      refresh();
+    },
+    { signal },
+  );
 
-  doc.addEventListener("keyup", (event) => {
-    if (!isTrusted(event) || fromHost(event) || event.key === "Escape") return;
-    const selectAll =
-      (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a";
-    if (NAVIGATION_KEYS.has(event.key) || selectAll) refresh();
-  });
+  doc.addEventListener(
+    "keyup",
+    (event) => {
+      if (!isTrusted(event) || fromHost(event) || event.key === "Escape")
+        return;
+      const selectAll =
+        (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a";
+      if (NAVIGATION_KEYS.has(event.key) || selectAll) refresh();
+    },
+    { signal },
+  );
 
-  doc.addEventListener("keydown", (event) => {
-    if (isTrusted(event) && event.key === "Escape") hide();
-  });
+  doc.addEventListener(
+    "keydown",
+    (event) => {
+      if (isTrusted(event) && event.key === "Escape") hide();
+    },
+    { signal },
+  );
 
-  return { host, hide };
+  // Para quando o contexto do content script é invalidado (extensão
+  // recarregada ou atualizada): sem listeners nem host órfãos na página.
+  const destroy = () => {
+    if (signal.aborted) return;
+    listeners.abort();
+    hide();
+    host.remove();
+  };
+
+  return { host, hide, destroy };
 }
