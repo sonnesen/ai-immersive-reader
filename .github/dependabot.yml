@@ -10,3 +10,23 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Dependências do package.json/pnpm-lock.yaml (pnpm usa o ecossistema "npm").
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Espera 7 dias após a publicação de cada versão antes de propor (cadeia de suprimentos).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # Minor e patch num PR só; majors vêm em PRs separados (cada um com suas quebras).
+      minor-e-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # @types/node acompanha o Node do .nvmrc (24); o major sobe junto com o Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
