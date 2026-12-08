@@ -161,14 +161,25 @@ export function checkTargetLanguage(
     };
   }
   const target = scores.find(([lang]) => lang === base)?.[1] ?? 0;
-  return target >= best
-    ? { name, status: "pass", severity: "minor" }
-    : {
+  const detail = scores.map(([l, n]) => `${l}=${n}`).join(" ");
+  if (target < best) {
+    return {
+      name,
+      status: "fail",
+      severity: "minor",
+      detail: `pontuações: ${detail}`,
+    };
+  }
+  // Empate no topo: as stopwords não distinguem os idiomas (não conta como acerto).
+  const tied = scores.some(([lang, n]) => lang !== base && n === target);
+  return tied
+    ? {
         name,
-        status: "fail",
+        status: "unchecked",
         severity: "minor",
-        detail: `pontuações: ${scores.map(([l, n]) => `${l}=${n}`).join(" ")}`,
-      };
+        detail: `empate: ${detail}`,
+      }
+    : { name, status: "pass", severity: "minor" };
 }
 
 const PREFACE_RE =
