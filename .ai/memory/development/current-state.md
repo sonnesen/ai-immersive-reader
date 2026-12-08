@@ -9,5 +9,5 @@
 - `pnpm eval:extension` (Playwright, Chromium com a extensão, stub de Ollama em loopback): 4/4, local e no CI. NÃO valida o Brave.
 - CI (`.github/workflows/ci.yml`, GitHub Actions, actions fixadas por SHA): job `sensores` (tipos, lint, formatação, testes, build) e job `e2e` (`xvfb-run -a pnpm eval:extension`). O pnpm vem do `packageManager` do `package.json` (12.8.1); o Node, do `.nvmrc` (24). O `eval:translation` não roda no CI (precisa de Ollama real).
 - Repositório público no GitHub (`sonnesen/ai-immersive-reader`), nome do produto "Loopback Translate", licença MIT (`LICENSE`) e `SECURITY.md`.
-- Proteção da `master`: PR obrigatório, check `sensores` obrigatório, sem force push nem exclusão, regras valem para administradores. Branches apagadas automaticamente após o merge. Secret scanning, push protection, relatório privado de vulnerabilidades e Dependabot (só GitHub Actions, semanal) ativos.
+- Proteção da `master`: PR obrigatório, checks `sensores` e `e2e` obrigatórios, sem force push nem exclusão, regras valem para administradores. Branches apagadas automaticamente após o merge. Secret scanning, push protection, relatório privado de vulnerabilidades e Dependabot (GitHub Actions e npm, semanal; npm com cooldown de 7 dias e sem o major do `@types/node`) ativos.
 - Ainda NÃO testado no Brave real (ver `manual-validation.md`).
