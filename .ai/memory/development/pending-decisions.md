@@ -7,4 +7,3 @@
 - Reavaliar iframes (`all_frames`) e seleção sem teclado.
 - Avaliação qualitativa (adequação/fluência) e comparação `qwen3:8b` × `phi4:14b` com `EVAL_MODEL` (revisar ADR-0001 se necessário).
 - Backlog baixo do reviewer: `destroy()`/limpeza de listeners e `event.isTrusted` na UI; detecção de idioma por stopwords é aproximada; os evals têm só 3 casos de injeção (amostra pequena).
-- Backlog baixo: `browser.runtime.openOptionsPage()` sem tratamento de rejeição em `src/entrypoints/popup/main.ts`.
