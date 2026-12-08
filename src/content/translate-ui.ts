@@ -33,6 +33,9 @@ export interface TranslateUiOptions {
   // "closed" em produção; "open" apenas no build e2e.
   shadowMode?: "open" | "closed";
   readSelection?: () => SelectionInfo | null;
+  // Só eventos do usuário (não disparados por scripts da página) movem a UI.
+  // Testes com eventos sintéticos injetam `() => true`.
+  isTrusted?: (event: Event) => boolean;
 }
 
 export function createTranslateUi({
@@ -40,6 +43,7 @@ export function createTranslateUi({
   sendMessage,
   shadowMode = "closed",
   readSelection = () => defaultReadSelection(doc),
+  isTrusted = (event) => event.isTrusted,
 }: TranslateUiOptions) {
   const host = doc.createElement("div");
   const shadow = host.attachShadow({ mode: shadowMode });
@@ -117,7 +121,9 @@ export function createTranslateUi({
       place(info.rect);
       const button = doc.createElement("button");
       button.textContent = "Traduzir";
-      button.addEventListener("click", () => translate(info.text));
+      button.addEventListener("click", (event) => {
+        if (isTrusted(event)) translate(info.text);
+      });
       box.replaceChildren(button);
     }, 0);
   };
@@ -125,19 +131,19 @@ export function createTranslateUi({
   const fromHost = (event: Event) => event.composedPath().includes(host);
 
   doc.addEventListener("mouseup", (event) => {
-    if (fromHost(event)) return;
+    if (!isTrusted(event) || fromHost(event)) return;
     refresh();
   });
 
   doc.addEventListener("keyup", (event) => {
-    if (fromHost(event) || event.key === "Escape") return;
+    if (!isTrusted(event) || fromHost(event) || event.key === "Escape") return;
     const selectAll =
       (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a";
     if (NAVIGATION_KEYS.has(event.key) || selectAll) refresh();
   });
 
   doc.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hide();
+    if (isTrusted(event) && event.key === "Escape") hide();
   });
 
   return { host, hide };

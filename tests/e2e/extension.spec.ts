@@ -65,10 +65,9 @@ test.afterAll(async () => {
 async function selectAndOpen(): Promise<Page> {
   const page = await context.newPage();
   await page.goto(pageServer.url);
-  await page.locator("#text").selectText();
-  await page.evaluate(() =>
-    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })),
-  );
+  // Clique triplo real: seleciona o parágrafo e gera um mouseup confiável
+  // (a UI ignora eventos sintéticos disparados pela página).
+  await page.locator("#text").click({ clickCount: 3 });
   await page.getByRole("button", { name: "Traduzir" }).click();
   return page;
 }
