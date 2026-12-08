@@ -105,3 +105,7 @@ Typecheck, lint, testes unitários, evals de tradução e E2E passam. A validaç
 - [`PROJECT.md`](PROJECT.md): visão, escopo, restrições e stack
 - [`AGENTS.md`](AGENTS.md): instruções para agentes de IA que atuam no projeto
 - [`.ai/memory/architecture/decisions/`](.ai/memory/architecture/decisions/README.md): ADRs
+
+## Licença
+
+[MIT](LICENSE) © 2026 sonnesen
