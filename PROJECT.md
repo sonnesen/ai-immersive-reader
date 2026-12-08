@@ -1,6 +1,3 @@
-## `PROJECT.md`
-
-```markdown
 # AI Immersive Reader
 
 ## Visão
@@ -50,4 +47,3 @@ Criar uma extensão para Brave/Chromium inspirada na experiência do Immersive T
 - Sem runtime customizado de agentes no MVP
 - CI fora do MVP
 - Git + .gitignore + .editorconfig
-```
