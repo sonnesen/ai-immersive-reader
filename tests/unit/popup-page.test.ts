@@ -43,4 +43,14 @@ describe("popup", () => {
     expect(openOptionsPage).toHaveBeenCalledTimes(1);
     expect(close).toHaveBeenCalledTimes(1);
   });
+
+  test("falha ao abrir as opções mantém o popup aberto com aviso", async () => {
+    openOptionsPage.mockRejectedValue(new Error("sem página de opções"));
+    await openPopup();
+    await clickOptions();
+    expect(close).not.toHaveBeenCalled();
+    const status = document.getElementById("status");
+    expect(status?.textContent).toBe("Não foi possível abrir as opções.");
+    expect(status?.getAttribute("role")).toBe("alert");
+  });
 });
