@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Atualiza as actions fixadas por SHA em .github/workflows (SHA e comentário de versão).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
