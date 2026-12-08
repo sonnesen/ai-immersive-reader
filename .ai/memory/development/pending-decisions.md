@@ -5,4 +5,4 @@
 - `eval:harness` fora do MVP (sem runtime customizado de agentes).
 - Reavaliar iframes (`all_frames`) e seleção sem teclado.
 - Avaliação qualitativa (adequação/fluência) e comparação `qwen3:8b` × `phi4:14b` com `EVAL_MODEL` (revisar ADR-0001 se necessário).
-- Backlog baixo do reviewer: `destroy()`/limpeza de listeners e `event.isTrusted` na UI; detecção de idioma por stopwords é aproximada; os evals têm só 3 casos de injeção (amostra pequena).
+- Detecção de idioma do eval continua heurística (stopwords de pt, en, es, fr, de): empates agora são `unchecked`, mas texto curto ainda decide por uma palavra.
