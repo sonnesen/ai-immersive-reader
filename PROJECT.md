@@ -45,5 +45,5 @@ Criar uma extensão para Brave/Chromium inspirada na experiência do Immersive T
 - fetch nativo para Ollama
 - Evals em Node + tsx + YAML
 - Sem runtime customizado de agentes no MVP
-- CI fora do MVP
+- CI com GitHub Actions (sensores e e2e; o eval de tradução fica fora, pois precisa de Ollama real)
 - Git + .gitignore + .editorconfig
