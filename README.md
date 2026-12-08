@@ -1,4 +1,4 @@
-# AI Immersive Reader
+# Loopback Translate
 
 Extensão para Brave/Chromium, inspirada no Immersive Translate, que traduz **texto selecionado** em páginas web usando **exclusivamente modelos locais via [Ollama](https://ollama.com)**.
 
